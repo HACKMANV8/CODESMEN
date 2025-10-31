@@ -117,11 +117,10 @@ def get_dashboard_stats() -> Dict:
                     COUNT(*) as count
                 FROM feedback 
                 GROUP BY med_key, sentiment, source
-                ORDER BY med_key, count DESC
+                ORDER BY med_key
             ''')
-            
             rows = cursor.fetchall()
-            
+
             for med_key, sentiment, source, count in rows:
                 if med_key not in stats:
                     stats[med_key] = {
@@ -130,28 +129,23 @@ def get_dashboard_stats() -> Dict:
                         "neutral": 0,
                         "sources": {}
                     }
-                
-                # Map sentiment to frontend categories
+
+                # Map sentiment
                 if sentiment in ["positive", "very_positive"]:
                     stats[med_key]["helpful"] += count
                 elif sentiment in ["negative", "very_negative"]:
                     stats[med_key]["confusing"] += count
                 else:
                     stats[med_key]["neutral"] += count
-                
-                # Aggregate sources
-                stats[med_key]["sources"][source] = (
-                    stats[med_key]["sources"].get(source, 0) + count
-                )
-            
-            print(f"Dashboard stats: {len(stats)} medications")
+
+                # Track source
+                stats[med_key]["sources"][source] = stats[med_key]["sources"].get(source, 0) + count
+
             return stats
-            
+
     except Exception as e:
         print(f"Error fetching dashboard stats: {e}")
         return {}
-
-# Migration helper
 def migrate_old_data():
     """Run once to fix existing data."""
     try:

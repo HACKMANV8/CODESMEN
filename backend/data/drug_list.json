@@ -1,4 +1,7 @@
 [
-  {"name": "metformin", "dose": "500mg"},
-  {"name": "warfarin", "dose": "5mg"}
+  {"name": "Warfarin", "dose": "5mg"},
+  {"name": "Metformin", "dose": "500mg"},
+  {"name": "Bivalirudin", "dose": "250mg"},
+  {"name": "Peginterferon alfa-2a", "dose": "180mcg"},
+  {"name": "Alteplase", "dose": "100mg"}
 ]

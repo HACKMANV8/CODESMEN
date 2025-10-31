@@ -1,25 +1,24 @@
+# backend/ai_planner.py
 from langchain_groq import ChatGroq
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
 import os
 import json
+from pathlib import Path
 
 load_dotenv()
 
 llm = ChatGroq(
     groq_api_key=os.getenv("GROQ_API_KEY"),
-    model_name="llama-3.1-8b-instant",  # ← FIXED: New supported model
+    model_name="llama-3.1-8b-instant",
 )
 
-# Load interactions with case-insensitive key
-try:
-    with open("backend/data/drug_food_interactions.json", "r") as f:
-        data = json.load(f)
-        INTERACTIONS = {d["name"].lower(): d["food_interactions"] for d in data}
-except FileNotFoundError:
-    print("Warning: drug_food_interactions.json not found.")
-    INTERACTIONS = {}
+DATA_PATH = Path(__file__).parent / "data" / "drug_food_interactions.json"
+with open(DATA_PATH, "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+INTERACTIONS = {d["name"].lower(): d["food_interactions"] for d in data}
 
 def get_interactions(drug_name: str):
     return INTERACTIONS.get(drug_name.lower(), ["No known food interactions."])

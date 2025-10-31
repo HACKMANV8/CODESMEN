@@ -187,11 +187,31 @@ function displayAdvice(medName, medDose, medFrequency, data) {
 const feedbackForm = document.getElementById('feedbackForm');
 
 if (feedbackForm) {
+    // Initialize rating buttons
+    const ratingButtons = feedbackForm.querySelectorAll('.rating-btn');
+    let selectedRating = '';
+
+    // Handle rating button clicks
+    ratingButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            ratingButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedRating = btn.dataset.rating;
+            // Add animation effect
+            btn.style.transform = 'scale(1.1)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 200);
+        });
+    });
+
     feedbackForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const feedbackText = document.getElementById('feedbackText').value.trim();
         if (!feedbackText) {
             showToast('Please enter your feedback', 'error');
+            return;
+        }
+        if (!selectedRating) {
+            showToast('Please select a rating', 'error');
             return;
         }
         const currentMed = JSON.parse(sessionStorage.getItem('currentMedication') || '{}');
@@ -203,13 +223,31 @@ if (feedbackForm) {
             const response = await fetch(`${API_BASE_URL}/api/feedback`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ med: currentMed.med, feedback: feedbackText })
+                body: JSON.stringify({ 
+                    med: currentMed.med, 
+                    feedback: feedbackText,
+                    rating: selectedRating
+                })
             });
             if (!response.ok) throw new Error('Failed to submit feedback');
             const result = await response.json();
-            showToast(`Feedback submitted! Sentiment: ${result.sentiment}`, 'success');
+            showToast(`Thank you for your feedback!`, 'success');
             updateDashboard();
+            
+            // Reset form
             document.getElementById('feedbackText').value = '';
+            ratingButtons.forEach(btn => btn.classList.remove('active'));
+            selectedRating = '';
+
+            // Add success animation
+            const feedbackCard = document.getElementById('feedbackCard');
+            if (feedbackCard) {
+                feedbackCard.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    feedbackCard.style.transform = 'translateY(0)';
+                    feedbackCard.classList.add('hidden');
+                }, 500);
+            }
         } catch (error) {
             console.error('Error:', error);
             showToast('Error submitting feedback. Please ensure the server is running.', 'error');
